@@ -3,9 +3,7 @@ from PIL import ImageTk, Image, ImageOps
 
 class Goey(tk.Tk):
     '''
-        Goey is a (goey) tkinter user interface made for 
-        playing around with the Percepteron model, Percy.
-        It is used by Macey, The MCV, and it is cool.
+        Goey is a tkinter graphical user interface.
     '''
     def __init__(self):
         super().__init__()
@@ -18,21 +16,21 @@ class Goey(tk.Tk):
 
         self.name = "goey"
 
-    def get_name(self):
+    def get_name(self) -> str:
         return self.name
 
-    def start(self, callback=None):
+    def start(self, callback=None) -> None:
         self.button.configure(command=callback)
 
         tk.mainloop()
 
-    def _init_screen(self):
+    def _init_screen(self) -> None:
         dimensions = (int(self.winfo_screenwidth() * 0.8), int(self.winfo_screenheight() * 0.8))
         self.geometry(f"{dimensions[0]}x{dimensions[1]}")
         self.title("Land & Sea Classifier")
         self.config(background="tomato")
 
-    def _init_widgets(self):
+    def _init_widgets(self) -> None:
         self.main_frame = tk.Frame(self)
 
         self.title_label = tk.Label(self.main_frame, text="Land & Sea Classifier")
@@ -53,7 +51,7 @@ class Goey(tk.Tk):
 
 
 
-    def _structure_widgets(self):
+    def _structure_widgets(self) -> None:
         self.main_frame.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.title_label.pack(pady=(0, 15))
@@ -77,7 +75,7 @@ class Goey(tk.Tk):
 
         self.button.pack(pady=10)
 
-    def update_widgets(self, images, predictions, classifications):
+    def update_widgets(self, images, predictions, classifications) -> None:
         self.photo1 = self._load_photo(images[0][0])
         self.photo2 = self._load_photo(images[1][0])
 
@@ -112,9 +110,7 @@ class Goey(tk.Tk):
             prediction1_label.grid(row=1, column=0)
             prediction2_label.grid(row=1, column=1)
 
-            
-
-    def _load_photo(self, path):
+    def _load_photo(self, path) -> ImageTk.PhotoImage:
         with Image.open(path) as img:
             resized = ImageOps.pad(
                 img.convert("RGB"),

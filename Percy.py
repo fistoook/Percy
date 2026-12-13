@@ -1,6 +1,9 @@
 import numpy as np
 class Percy:
-    def __init__(self, number_entrances, epohcs=1000, learning_rate=0.01):
+    '''
+        Percy is a percepteron made from scratch.
+    '''
+    def __init__(self, number_entrances: int, epohcs: int = 1000, learning_rate: float = 0.01):
         self.bias = 0.0
         self.learning_rate = learning_rate
         self.number_entrances = number_entrances
@@ -14,14 +17,10 @@ class Percy:
     def get_input_weights(self) -> np.array:
         return self.weights
 
-    def get_name(self):
+    def get_name(self) -> str:
         return self.name
 
-    def activation(self, prediction) -> int:
-        if prediction > 0: return 1
-        return 0
-
-    def fit(self, inputs, labels, on_epoch_end=None):
+    def fit(self, inputs: list, labels: list, on_epoch_end=None) -> None:
         inputs = np.asarray(inputs, dtype=float)
 
         for j in range(self.epohcs):
@@ -37,9 +36,14 @@ class Percy:
 
     def predict_one(self, input) -> int:
         sum = np.dot(self.weights, input) + self.bias
-        return self.activation(sum)
+        return self._activation(sum)
 
-    def test(self, inputs, labels, on_test_end=None):
+    @staticmethod
+    def _activation(prediction) -> int:
+        if prediction > 0: return 1
+        return 0
+
+    def test(self, inputs: list, labels: list, on_test_end=None) -> None:
         correct = 0
         wrong = 0
 

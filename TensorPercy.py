@@ -5,6 +5,9 @@ import tensorflow as tf
 import numpy as np
 
 class TensorPercy(tf.keras.Sequential):
+    '''
+        TensorPercy is a single nueron model, that uses the tensorflow Sequntial class with some addons. 
+    '''
     def __init__(self, number_entrances, epohcs=100, learning_rate=0.01, activation="sigmoid", optimizer_name="SGD"):
         super().__init__([tf.keras.layers.Dense(
             1, activation=activation, input_shape=(number_entrances,))]
@@ -28,10 +31,10 @@ class TensorPercy(tf.keras.Sequential):
     def get_input_weights(self) -> np.array:
         return self.layers[0].kernel.numpy().flatten()
 
-    def get_name(self):
+    def get_name(self) -> str:
         return self.name
 
-    def fit(self, inputs, labels, on_epoch_end=None):
+    def fit(self, inputs: list, labels: list, on_epoch_end=None) -> None:
         inputs = np.asarray(inputs, dtype=float)
         labels = np.asarray(labels, dtype=float)
 
@@ -54,7 +57,7 @@ class TensorPercy(tf.keras.Sequential):
         prediction = self.predict(np.array([input]), verbose=0)
         return int((prediction >= 0.5).item(0))
 
-    def test(self, inputs, labels, on_test_end=None):
+    def test(self, inputs: list, labels: list, on_test_end=None) -> None:
         loss, accuracy = self.evaluate(
             np.asarray(inputs, dtype=float),
             np.asarray(labels, dtype=float), 

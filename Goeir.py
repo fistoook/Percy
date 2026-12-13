@@ -5,6 +5,9 @@ from PySide6.QtWidgets import QGridLayout, QLabel, QMainWindow, QPushButton, QVB
 
 
 class Goeir(QMainWindow):
+    '''
+        Goeir is a Goeir gui, created using the pyside6 Qtwidgets.
+    '''
     def __init__(self):
         super().__init__()
 
@@ -18,12 +21,15 @@ class Goeir(QMainWindow):
         stylesheet = Path(__file__).with_name("goeir.qss")
         self.setStyleSheet(stylesheet.read_text(encoding="utf-8"))
 
-    def _init_screen(self):
+    def get_name(self) -> str:
+        return self.name
+
+    def _init_screen(self) -> None:
         self.setWindowTitle("Land & Sea Classifier")
         self.resize(1100, 700)
         self.setMinimumSize(800, 500)
 
-    def _init_widgets(self):
+    def _init_widgets(self) -> None:
         self.central = QWidget()
         self.central.setObjectName("central")
         self.setCentralWidget(self.central)
@@ -37,7 +43,7 @@ class Goeir(QMainWindow):
         self.image1_label = QLabel()
         self.image2_label = QLabel()
 
-    def _structure_widgets(self):
+    def _structure_widgets(self) -> None:
         self.grid.setContentsMargins(20, 20, 20, 20)
         self.grid.setSpacing(12)
         self.grid.setRowStretch(1, 1)
@@ -57,13 +63,10 @@ class Goeir(QMainWindow):
             image_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
             self.grid.addLayout(image_layout, row, 0)
 
-    def get_name(self):
-        return self.name
-
-    def start(self, callback=None):
+    def start(self, callback=None) -> None:
         self.refresh_button.clicked.connect(callback)
 
-    def update_widgets(self, images, predictions, classifications):
+    def update_widgets(self, images: tuple[tuple[Path, int]], predictions: dict, classifications: tuple) -> None:
         self._handle_images(images)
 
         self.image1_label.setText(f"Actual: {classifications[0]}")

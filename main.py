@@ -1,5 +1,7 @@
 import os
 
+# redirect error messages to a log file. tensor flows warnings trash the screen
+# so let them leave in logs
 os.makedirs("logs", exist_ok=True)
 
 with open("logs/logs.log", "a") as log_file:
@@ -12,6 +14,7 @@ from Goey import Goey
 from Macey import Macey
 from Alan import Alan
 from Goeir import Goeir
+from Banky import Banky
 
 def main():
     pixie = Pixie()
@@ -23,9 +26,11 @@ def main():
 
     alan = Alan()
 
-    macey = Macey((goey2,), pixie, alan)
+    banky = Banky()
 
-    macey.run()
+    macey = Macey((goey2,), pixie, alan, banky)
+
+    macey.image_classification()
     
     goey2.show()
     app.exec()

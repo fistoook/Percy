@@ -3,21 +3,36 @@ from Percy import Percy
 from TensorPercy import TensorPercy
 
 class Macey:
-    def __init__(self, goeis, pixie, alan):
+    '''
+        Macey is reponsible for connecting the data preparation, models, and gui.
+    '''
+    def __init__(self, goeis, pixie, alan, banky):
         self.goeis = goeis
         self.pixie = pixie
         self.alan = alan
+        self.banky = banky
 
-    def run(self):
+    def image_classification(self):
         self._init_models()
-
-        self.alan.initialize_dictionaries(self.models)
 
         self.pixie.fit(self.models, self.alan.update_terminal)
         self.pixie.test(self.models, self.alan.display_results)
 
         self.refresh()
         self._init_goeis()
+
+    def banknote_classification(self):
+        percy = Percy(4)
+
+        self.alan.register_model(percy)
+
+        X_train, y_train = self.banky.get_training_data()
+        
+        percy.fit(X_train, y_train, on_epoch_end=self.alan.update_terminal)
+    
+        X_test, y_test = self.banky.get_testing_data()
+    
+        percy.test(X_test, y_test, self.alan.display_results)
 
     def _init_models(self) -> list:
         self.percy = Percy(3)  
@@ -30,12 +45,15 @@ class Macey:
             self.tensor_percy_sigmoid_adam, 
         ]
 
+        for model in self.models:
+            self.alan.register_model(model)
+
     def _init_goeis(self):
         for goey in self.goeis:
             goey.start(self.refresh)
 
     def refresh(self):
-        pick1, pick2 = self.pick_images()
+        pick1, pick2 = self._pick_images()
         predictions = {}
 
         images = (
@@ -43,7 +61,7 @@ class Macey:
             self.pixie.assets[pick2]
             )
         
-        labels = (
+        classifications = (
             self.pixie.classifiers[self.pixie.labels[pick1]], 
             self.pixie.classifiers[self.pixie.labels[pick2]]
             )
@@ -61,7 +79,7 @@ class Macey:
 
 
         for goey in self.goeis:
-            goey.update_widgets(images, predictions, labels)
+            goey.update_widgets(images, predictions, classifications)
 
-    def pick_images(self):
+    def _pick_images(self):
         return (random.randrange(len(self.pixie.assets)), random.randrange(len(self.pixie.assets)))

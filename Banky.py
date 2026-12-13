@@ -5,7 +5,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 class Banky:
-    def __init__(self, test_size: float = 0.2, random_state = 67):
+    '''
+        Banky is responsible for preparing the csv banknote data for model consumption.
+    '''
+    def __init__(self, test_size: float = 0.2, random_state: int = 67):
         dataset_path = Path(__file__).parent / "datasets" / "banknote_data.csv"
         self.df = pd.read_csv(dataset_path)
 
@@ -17,7 +20,7 @@ class Banky:
     def get_testing_data(self) -> tuple[np.ndarray, np.ndarray]:
         return (self.X_test, self.y_test)
 
-    def _prepare_data(self, test_size=0.2, random_state=67) -> None:
+    def _prepare_data(self, test_size: float = 0.2, random_state: int = 67) -> None:
         self.X = self.df[["variance", "skewness", "curtosis", "entropy"]].to_numpy(dtype=float)
         self.y = self.df["class"].to_numpy(dtype=int)
 
@@ -32,15 +35,15 @@ class Banky:
         self.X_train = self.scaler.fit_transform(self.X_train)
         self.X_test = self.scaler.transform(self.X_test)
 
-    def inspect_df(self) -> None:
-        rows, columns = self.df.shape
+    @staticmethod
+    def inspect_df(dataframe) -> None:
+        rows, columns = dataframe.shape
         print(f"Banknotes — {rows:,} rows, {columns} columns\n")
 
-        print(self.df.head(8).to_string(
+        print(dataframe.head(8).to_string(
             index=False,
             float_format=lambda value: f"{value:.3f}",
         ))
 
         print("\nClass counts")
-        print(self.df["class"].value_counts().sort_index().to_string())
-        
+        print(dataframe["class"].value_counts().sort_index().to_string())

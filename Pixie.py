@@ -6,6 +6,9 @@ from sklearn.model_selection import train_test_split
 ASSETS =  Path(__file__).resolve().parent / "assets"
 
 class Pixie:
+    '''
+        Pixie is responisbe for preparing images before feeding them to the models.
+    '''
     def __init__(self):
         self.classifiers = {
             0: "Land",
@@ -20,7 +23,7 @@ class Pixie:
 
         self.train_inputs, self.test_inputs, self.train_labels, self.test_labels = self._train_test_split()
         
-    def _prepare_assets(self) -> list:
+    def _prepare_assets(self) -> list[tuple[Path, int]]:
         assets = []
         dirs = (ASSETS / "land", ASSETS / "sea")
         classifier = 0

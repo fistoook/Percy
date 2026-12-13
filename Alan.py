@@ -1,37 +1,45 @@
 GREEN = "\033[38;2;34;197;94m"
 RED = "\033[38;2;239;68;68m"
 RESET = "\033[0m"
-import shutil
 class Alan:
+    '''
+        Alan is responsible for displaying models results in the terminal.
+    '''
     def __init__(self):
         self.init_model_values = {}
         self.updating_model_values = {}
 
+    def register_model(self, model) -> None:
+        name = model.get_name()
+        weights = model.get_input_weights()
+        bias = model.get_bias()
 
-    def initialize_dictionaries(self, models):
-        for model in models:
-            name = model.get_name()
-
-            self.init_model_values[name] = (
-                model.get_input_weights().copy(), 
-                model.get_bias()
-            )
-            
-            self.updating_model_values[name] = (0,0)
+        self.init_model_values[name] = (weights.copy(), bias)
+        self.updating_model_values[name] = (weights.copy(), bias)
         
-    def update_terminal(self, model_name, weights, bias):
-        self.updating_model_values[model_name] = (weights, bias)
+    def update_terminal(self, model_name: str, weights: list, bias: float) -> None:
+        if model_name not in self.init_model_values:
+            raise ValueError(
+                f"Model '{model_name}' must be registered before training"
+            )
+    
+        self.updating_model_values[model_name] = (weights.copy(), bias)
 
-        frames = []
+        header = (
+            f"{model_name}\n"
+            f"{'Parameter':<12}{'Initial':>12}"
+            f"{'Current':>12}{'Change':>12}"
+        )
 
-        header = f"{model_name}\n{'Parameter':<12}{'Initial':>12}{'Current':>12}{'Change':>12}"
-        frame = f"{header}\n{self._build_weights(model_name)}\n{self._build_bias(model_name)}\n"
-        frames.append(frame)
+        frame = (
+            f"{header}\n"
+            f"{self._build_weights(model_name)}\n"
+            f"{self._build_bias(model_name)}\n"
+        )
 
-        joined_frame = "\n".join(frames)
-        print(f"\033[H\033[J{joined_frame}", end="", flush=True)
+        print(f"\033[H\033[J{frame}", end="", flush=True)
 
-    def display_results(self, model_name, loss, accuracy):
+    def display_results(self, model_name: str, loss: float, accuracy: float) -> None:
         print(
             f"\n{'─' * 36}\n"
             f" {model_name} — results\n"
@@ -42,7 +50,7 @@ class Alan:
             flush=True
         )
 
-    def _build_weights(self, model_name) -> str:
+    def _build_weights(self, model_name: str) -> str:
         weights = self.updating_model_values[model_name][0]
 
         init_weights = self.init_model_values[model_name][0]
@@ -53,13 +61,13 @@ class Alan:
             
         return "\n".join(rows)
 
-    def _build_bias(self, model_name):
+    def _build_bias(self, model_name: str) -> str:
         bias = self.updating_model_values[model_name][1]
         init_bias = self.init_model_values[model_name][1]
 
         return self._build_row("Bias", init_bias, bias)
 
-    def _build_row(self, name, initial, current):
+    def _build_row(self, name: str, initial: float, current: float) -> str:
         difference = current - initial
         color = RESET
 

@@ -22,7 +22,10 @@ class Macey:
         self._init_goeis()
 
     def banknote_classification(self):
-        percy = Percy(4)
+        percy = Percy(4, activation="sigmoid")
+
+        for z in range(-5, 6):
+            print(f"{z:3} -> {percy.activation(z):.4f}")
 
         self.alan.register_model(percy)
 

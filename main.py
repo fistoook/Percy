@@ -30,10 +30,10 @@ def main():
 
     macey = Macey((goey2,), pixie, alan, banky)
 
-    macey.image_classification()
+    macey.banknote_classification()
     
-    goey2.show()
-    app.exec()
+    #goey2.show()
+    #app.exec()
 
 if __name__ == "__main__":
     main()

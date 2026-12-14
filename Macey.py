@@ -1,6 +1,7 @@
 import random
 from Percy import Percy
 from TensorPercy import TensorPercy
+from Plotter import plot_loss
 
 class Macey:
     '''
@@ -32,10 +33,14 @@ class Macey:
         X_train, y_train = self.banky.get_training_data()
         
         percy.fit(X_train, y_train, on_epoch_end=self.alan.update_terminal)
+
+        plot_loss(percy.loss_history)
     
         X_test, y_test = self.banky.get_testing_data()
     
-        percy.test(X_test, y_test, self.alan.display_results)
+        results = percy.test(X_test, y_test)
+
+        self.alan.display_results(percy.get_name(), results)
 
     def _init_models(self) -> list:
         self.percy = Percy(3)  

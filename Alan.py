@@ -39,13 +39,15 @@ class Alan:
 
         print(f"\033[H\033[J{frame}", end="", flush=True)
 
-    def display_results(self, model_name: str, loss: float, accuracy: float) -> None:
+    def display_results(self, model_name: str, results: tuple[float, float]) -> None:
+        accuracy, mse = results
+        
         print(
             f"\n{'─' * 36}\n"
             f" {model_name} — results\n"
             f"{'─' * 36}\n"
             f"{'Accuracy':<18}{GREEN}{accuracy:>17.2%}{RESET}\n"
-            f"{'Loss':<18}{RED}{loss:>18.4f}{RESET}\n"
+            f"{'Mean squared error':<18}{RED}{mse:>18.4f}{RESET}\n"
             f"{'─' * 36}",
             flush=True
         )

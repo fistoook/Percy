@@ -81,7 +81,11 @@ class Percy:
     def fit(self, inputs: list, labels: list, on_epoch_end=None) -> None:
         inputs = np.asarray(inputs, dtype=float)
 
+        self.loss_history = []
+
         for j in range(self.epochs):
+            total_loss = 0.0
+
             for sample, label in zip(inputs, labels):
                 prediction = self._forward(sample)
 
@@ -91,11 +95,16 @@ class Percy:
 
                 elif self.activation == self._sigmoid:
                     loss = self._loss(prediction, label)
+                    total_loss += loss
 
                     dw, db = self._sigmoid_gradient(sample, prediction, label)
 
                     self.weights -= dw * self.learning_rate
                     self.bias -= db * self.learning_rate
+
+            if self.activation == self._sigmoid:
+                average_loss = total_loss / len(inputs)
+                self.loss_history.append(average_loss)
 
             if j % 10 == 0 or j == self.epochs - 1:
                 if on_epoch_end is not None:
@@ -104,16 +113,18 @@ class Percy:
     def predict_one(self, sample) -> int:
         return int(self._forward(sample) >= 0.5)
 
-    def test(self, inputs: list, labels: list, on_test_end=None) -> None:
+    def test(self, inputs: list, labels: list) -> None:
         correct = 0
-        wrong = 0
+        total_loss = 0
 
         for sample, label in zip(inputs, labels, strict=True):
-            if self.predict_one(sample) == label: correct += 1
-            else: wrong += 1
+            prediction = self._forward(sample)
+            classification = int(prediction >= 0.5)
 
-        accuracy = correct / (correct + wrong)
-        loss = wrong / (correct + wrong)
+            total_loss += self._loss(prediction, label)
+            correct += (classification == label)
 
-        if on_test_end is not None:
-            on_test_end(self.name, loss, accuracy)
+        accuracy = correct / len(inputs)
+        mse = total_loss / len(inputs)
+
+        return accuracy, mse

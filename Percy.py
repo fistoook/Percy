@@ -113,7 +113,7 @@ class Percy:
     def predict_one(self, sample) -> int:
         return int(self._forward(sample) >= 0.5)
 
-    def test(self, inputs: list, labels: list) -> None:
+    def test(self, inputs: list, labels: list) -> tuple[float, float]:
         correct = 0
         total_loss = 0
 

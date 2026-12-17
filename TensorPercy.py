@@ -9,6 +9,7 @@ class TensorPercy(tf.keras.Sequential):
         TensorPercy is a single nueron model, that uses the tensorflow Sequntial class with some addons. 
     '''
     def __init__(self, number_entrances, epohcs=100, learning_rate=0.01, activation="sigmoid", optimizer_name="SGD"):
+
         super().__init__([tf.keras.layers.Dense(
             1, activation=activation, input_shape=(number_entrances,))]
         )

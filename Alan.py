@@ -43,14 +43,23 @@ class Alan:
         accuracy, mse = results
         
         print(
-            f"\n{'─' * 36}\n"
-            f" {model_name} — results\n"
-            f"{'─' * 36}\n"
+            f"\n {model_name} — results\n"
             f"{'Accuracy':<18}{GREEN}{accuracy:>17.2%}{RESET}\n"
-            f"{'Mean squared error':<18}{RED}{mse:>18.4f}{RESET}\n"
-            f"{'─' * 36}",
+            f"{'Mean squared error':<18}{RED}{mse:>18.4f}{RESET}\n",
             flush=True
         )
+
+    def display_gate_results(inputs: list, labels: list, predictions: list, name: str) -> None:
+        print(f" {name}")
+        
+        for input, label, prediction in zip(inputs, labels, predictions):
+            color = RED
+            
+            if label == prediction:
+                color = GREEN
+            print(
+                f"{input} {label} {color}{prediction}{RESET}\n"
+            )
 
     def _build_weights(self, model_name: str) -> str:
         weights = self.updating_model_values[model_name][0]

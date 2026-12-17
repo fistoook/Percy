@@ -2,10 +2,10 @@ import os
 
 # redirect error messages to a log file. tensor flows warnings trash the screen
 # so let them leave in logs
-os.makedirs("logs", exist_ok=True)
+#os.makedirs("logs", exist_ok=True)
 
-with open("logs/logs.log", "a") as log_file:
-    os.dup2(log_file.fileno(), 2)
+#with open("logs/logs.log", "a") as log_file:
+#    os.dup2(log_file.fileno(), 2)
 
 from PySide6.QtWidgets import QApplication
 
@@ -30,7 +30,7 @@ def main():
 
     macey = Macey((goey2,), pixie, alan, banky)
 
-    macey.banknote_classification()
+    macey.logical_gates_classification()
     
     #goey2.show()
     #app.exec()

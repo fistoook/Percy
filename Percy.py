@@ -3,7 +3,7 @@ class Percy:
     '''
         Percy is a percepteron made from scratch.
     '''
-    def __init__(self, number_entrances: int, epochs: int = 1000, learning_rate: float = 0.01, activation: str = "step"):
+    def __init__(self, number_entrances: int, epochs: int = 1000, learning_rate: float = 0.01, activation: str = "step") -> None:
         self.bias = 0.0
         self.learning_rate = learning_rate
         self.number_entrances = number_entrances
@@ -128,3 +128,7 @@ class Percy:
         mse = total_loss / len(inputs)
 
         return accuracy, mse
+
+    def reset(self) -> None:
+        self.bias = 0.0
+        self.weights = np.zeros(self.number_entrances)

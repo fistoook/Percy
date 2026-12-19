@@ -4,6 +4,7 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 from rich.live import Live
+
 @dataclass
 class ModelState:
     model_name: str
@@ -20,10 +21,11 @@ class ModelState:
             return Text("Training", style="cyan")
         else:
             return Text("Waiting", style="dim")
+
+
 class Alan:
-    '''
-        Alan is responsible for displaying models results in the terminal.
-    '''
+    '''Monitors training progress and displays model evaluations'''
+
     def __init__(self):
         self.models: dict[str, ModelState] = {}
         self.console = Console()
@@ -54,65 +56,78 @@ class Alan:
         table.add_column("Accuracy", justify="right")
         table.add_column("Status")
 
+        results = [
+            state.result
+            for state in self.models.values()
+        ]
+
+        all_finished = len(results) >= 2 and all(results)
+
+        if all_finished:
+            best_accuracy = max(result.accuracy for result in results)
+            worst_accuracy = min(result.accuracy for result in results)
+
+            best_mse = min(result.mse for result in results)
+            worst_mse = max(result.mse for result in results)
+
         for state in self.models.values():
             progress = state.progress
             result = state.result
+
+            accuracy = Text(f"{result.accuracy:.2%}" if result else "—")
+            mse = Text(f"{result.mse:.6f}" if result else "—")
+
+            if all_finished:
+                if best_accuracy != worst_accuracy:
+                    if result.accuracy == best_accuracy:
+                        accuracy.stylize("bold green")
+                    elif result.accuracy == worst_accuracy:
+                        accuracy.stylize("bold red")
+
+                if best_mse != worst_mse:
+                    if result.mse == best_mse:
+                        mse.stylize("bold green")
+                    elif result.mse == worst_mse:
+                        mse.stylize("bold red")
+
             table.add_row(
                 state.model_name,
                 f"{progress.epoch}/{progress.total_epochs}" if progress else "—",
                 f"{progress.average_loss:.6f}" if progress else "—",
-                f"{result.mse:.6f}" if result else "—",
-                f"{result.accuracy:.2%}" if result else "—",
+                mse,
+                accuracy,
                 state.status
             )
 
         return table
 
     def update_results(self, *results: EvaluationResult) -> None:  
-        if not results:
-            return
-
         for result in results:
             self.models[result.model_name].result = result
 
-    @staticmethod
-    def _build_evaluation_table(results: tuple[EvaluationResult, ...]) -> Table:
-        table = Table(title="Model Results")
+    def display_gate_results(self, inputs: list, results: dict) -> None:
+        table = Table(title="Logic Gates")
 
-        table.add_column("Name")
+        table.add_column("Gate")
+
+        for a, b in inputs:
+            table.add_column(f"({a}, {b})", justify="center")
+
         table.add_column("Accuracy", justify="right")
-        table.add_column("MSE", justify="right")
 
-        best_accuracy = max(result.accuracy for result in results)
-        best_mse = min(result.mse for result in results)
+        for gate, (labels, predictions, result) in results.items():
+            cells = []
 
-        worst_accuracy = min(result.accuracy for result in results)
-        worst_mse = max(result.mse for result in results)
+            for prediction, label in zip(predictions, labels, strict=True):
+                if prediction == label:
+                    cells.append(Text(str(prediction), style="green"))
+                else:
+                    cells.append(Text(f"{prediction}", style="bold red"))
 
-        for result in results:
-            accuracy = Text(
-                f"{result.accuracy:.2%}",
-                style="bold green" if result.accuracy == best_accuracy else ""
+            table.add_row(
+                gate.upper(),
+                *cells,
+                f"{result.accuracy:.0%}",
             )
 
-            mse = Text(
-                f"{result.mse:.6f}",
-                style="bold green" if result.mse == best_mse else ""
-            )
-
-            table.add_row(result.model_name, accuracy, mse)
-
-        return table
-
-    @staticmethod
-    def display_gate_results(inputs: list, labels: list, predictions: list, name: str) -> None:
-        print(f" {name}")
-        
-        for input, label, prediction in zip(inputs, labels, predictions):
-            color = RED
-            
-            if label == prediction:
-                color = GREEN
-            print(
-                f"{input} {label} {color}{prediction}{RESET}\n"
-            )
+        self.console.print(table)

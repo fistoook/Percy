@@ -1,6 +1,6 @@
 import random
-from Percy import Percy
-from Plotter import plot_loss_comparison
+from models.Percy import Percy
+from visualization.Plotter import plot_loss_comparison
 
 class Macey:
     '''
@@ -50,75 +50,36 @@ class Macey:
 
         plot_loss_comparison(histories)
 
-    def logical_gates_classification(self):
-        '''
-            Lets see if we can get our models to classify our logical gates.
-        '''
-
-        print("#### Gate Classification ####")
-
-        def check_gate(gate_inputs: list, gate_labels: list, trained_model, gate_name: str) -> None:
-            predictions = [trained_model.predict_one(input) for input in gate_inputs]
-
-            print(f" {gate_name}")
-            for input, prediction in zip(gate_inputs, predictions):
-                print(
-                    f"{input} {prediction}"
-                )
-
-        # prepare Percy
-        percy = Percy(number_entrances=2, activation="step")
-        self.alan.register_model(percy)
-
-        # and gate
-        and_inputs = [[0,0], [0,1], [1,0], [1,1]]
-        and_labels = [0, 0, 0, 1]
-
-        percy.fit(inputs=and_inputs, labels=and_labels, on_epoch_end=None)
-
-        results = percy.test(inputs=and_inputs, labels=and_labels)
-
-        self.alan.display_results(results)
-
-        check_gate(and_inputs, and_labels, percy, "and")
+    def gate_classification(self):
+        model = Percy(number_entrances=2, epochs=100, activation="step")
 
 
-        percy.reset()
+        inputs = [[0,0], [0,1], [1,0], [1,1]]
 
+        gates = {
+            "and": [0, 0, 0, 1],
+            "or": [0, 1, 1, 1],
+            "nand": [1, 1, 1, 0],
+            "xor": [0, 1, 1, 0]
+        }
 
-        # or gate
-        or_inputs = [[0,0], [0,1], [1,0], [1,1]]
-        or_labels = [0, 1, 1, 1]
+        results = {}
 
-        percy.fit(inputs=or_inputs, labels=or_labels, on_epoch_end=None)
+        for gate, labels in gates.items():
+            model.fit(inputs, labels)
 
-        results = percy.test(inputs=or_inputs, labels=or_labels)
+            result = model.test(inputs, labels)
+            predictions = [model.predict_one(x) for x in inputs]
 
-        self.alan.display_results(results)
+            results[gate] = (labels, predictions, result)
 
-        check_gate(or_inputs, or_labels, percy, "or")
+            model.reset()
 
-
-        percy.reset()
-
-        # xor gate
-        xor_inputs = [[0,0], [0,1], [1,0], [1,1]]
-        xor_labels = [0, 1, 1, 0]
-
-        percy.fit(inputs=xor_inputs, labels=xor_labels, on_epoch_end=None)
-
-        results = percy.test(inputs=xor_inputs, labels=xor_labels)
-
-        self.alan.display_results(results)
-
-        check_gate(xor_inputs, xor_labels, percy, "xor")
-
-
-        percy.reset()
+        self.alan.display_gate_results(inputs, results)
 
 
     def _init_models(self) -> list:
-        from TensorPercy import TensorPercy
+        from models.TensorPercy import TensorPercy
 
         self.percy = Percy(3)  
         self.tensor_percy_sigmoid_sgd = TensorPercy(3, activation="sigmoid", optimizer_name="SGD")

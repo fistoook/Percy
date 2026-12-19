@@ -9,12 +9,12 @@ import os
 
 from PySide6.QtWidgets import QApplication
 
-from Pixie import Pixie
-from Goey import Goey
+from data.Pixie import Pixie
+from visualization.Goey import Goey
 from Macey import Macey
-from Alan import Alan
-from Goeir import Goeir
-from Banky import Banky
+from visualization.Alan import Alan
+from visualization.Goeir import Goeir
+from data.Banky import Banky
 
 def main():
     pixie = Pixie()
@@ -30,7 +30,7 @@ def main():
 
     macey = Macey((goey2,), pixie, alan, banky)
 
-    macey.banknote_classification()
+    macey.gate_classification()
     
     #goey2.show()
     #app.exec()

@@ -1,4 +1,6 @@
 from model_data import EvaluationResult, TrainingProgress
+from rich.console import Console
+from rich.table import Table
 
 GREEN = "\033[38;2;34;197;94m"
 RED = "\033[38;2;239;68;68m"
@@ -10,6 +12,8 @@ class Alan:
     def __init__(self):
         self.init_model_values = {}
         self.updating_model_values = {}
+
+        self.console = Console()
 
     def register_model(self, model) -> None:
         name = model.get_name()
@@ -41,15 +45,31 @@ class Alan:
 
         print(f"\033[H\033[J{frame}", end="", flush=True)
 
-    @staticmethod
-    def display_results(results: EvaluationResult) -> None:       
-        print(
-            f"\n {results.model_name} — results\n"
-            f"{'Accuracy':<18}{GREEN}{results.accuracy:>17.2%}{RESET}\n"
-            f"{'Mean squared error':<18}{RED}{results.mse:>18.4f}{RESET}\n",
-            flush=True
-        )
+    def display_results(self, *results: EvaluationResult) -> None:  
+        if len(results) == 0:
+            return
 
+        evaluation_table = self._build_evaluation_table(results)
+        self.console.print(evaluation_table)
+
+    @staticmethod
+    def _build_evaluation_table(results: tuple[EvaluationResult, ...]) -> Table:
+        table = Table(title=f"Model Results")
+
+        table.add_column("Name")
+        table.add_column("Accuracy", justify="right")
+        table.add_column("MSE", justify="right")
+
+        for result in results:
+            table.add_row(
+                f"{result.model_name}",
+                f"{result.accuracy:.2%}",
+                f"{result.mse:.6f}"
+            )
+
+        return table
+
+    @staticmethod
     def display_gate_results(inputs: list, labels: list, predictions: list, name: str) -> None:
         print(f" {name}")
         

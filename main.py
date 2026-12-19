@@ -30,7 +30,7 @@ def main():
 
     macey = Macey((goey2,), pixie, alan, banky)
 
-    macey.logical_gates_classification()
+    macey.banknote_classification()
     
     #goey2.show()
     #app.exec()

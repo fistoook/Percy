@@ -36,7 +36,7 @@ class Macey:
     
         results = percy.test(X_test, y_test)
 
-        self.alan.display_results(percy.get_name(), results)
+        self.alan.display_results(results)
 
     def logical_gates_classification(self):
         '''
@@ -66,7 +66,7 @@ class Macey:
 
         results = percy.test(inputs=and_inputs, labels=and_labels)
 
-        self.alan.display_results(percy.get_name(), results)
+        self.alan.display_results(results)
 
         check_gate(and_inputs, and_labels, percy, "and")
 
@@ -82,7 +82,7 @@ class Macey:
 
         results = percy.test(inputs=or_inputs, labels=or_labels)
 
-        self.alan.display_results(percy.get_name(), results)
+        self.alan.display_results(results)
 
         check_gate(or_inputs, or_labels, percy, "or")
 
@@ -97,7 +97,7 @@ class Macey:
 
         results = percy.test(inputs=xor_inputs, labels=xor_labels)
 
-        self.alan.display_results(percy.get_name(), results)
+        self.alan.display_results(results)
 
         check_gate(xor_inputs, xor_labels, percy, "xor")
 

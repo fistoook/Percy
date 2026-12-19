@@ -1,3 +1,5 @@
+from model_data import EvaluationResult, TrainingProgress
+
 GREEN = "\033[38;2;34;197;94m"
 RED = "\033[38;2;239;68;68m"
 RESET = "\033[0m"
@@ -16,36 +18,35 @@ class Alan:
 
         self.init_model_values[name] = (weights.copy(), bias)
         self.updating_model_values[name] = (weights.copy(), bias)
-        
-    def update_terminal(self, model_name: str, weights: list, bias: float) -> None:
-        if model_name not in self.init_model_values:
+
+    def update_terminal(self, progress: TrainingProgress) -> None:
+        if progress.model_name not in self.init_model_values:
             raise ValueError(
-                f"Model '{model_name}' must be registered before training"
+                f"Model '{progress.model_name}' must be registered before training"
             )
     
-        self.updating_model_values[model_name] = (weights.copy(), bias)
+        self.updating_model_values[progress.model_name] = (progress.weights, progress.bias)
 
         header = (
-            f"{model_name}\n"
+            f"{progress.model_name}\n"
             f"{'Parameter':<12}{'Initial':>12}"
             f"{'Current':>12}{'Change':>12}"
         )
 
         frame = (
             f"{header}\n"
-            f"{self._build_weights(model_name)}\n"
-            f"{self._build_bias(model_name)}\n"
+            f"{self._build_weights(progress.model_name)}\n"
+            f"{self._build_bias(progress.model_name)}\n"
         )
 
         print(f"\033[H\033[J{frame}", end="", flush=True)
 
-    def display_results(self, model_name: str, results: tuple[float, float]) -> None:
-        accuracy, mse = results
-        
+    @staticmethod
+    def display_results(results: EvaluationResult) -> None:       
         print(
-            f"\n {model_name} — results\n"
-            f"{'Accuracy':<18}{GREEN}{accuracy:>17.2%}{RESET}\n"
-            f"{'Mean squared error':<18}{RED}{mse:>18.4f}{RESET}\n",
+            f"\n {results.model_name} — results\n"
+            f"{'Accuracy':<18}{GREEN}{results.accuracy:>17.2%}{RESET}\n"
+            f"{'Mean squared error':<18}{RED}{results.mse:>18.4f}{RESET}\n",
             flush=True
         )
 

@@ -1,4 +1,5 @@
 import numpy as np
+from model_data import EvaluationResult, TrainingProgress
 class Percy:
     '''
         Percy is a percepteron made from scratch.
@@ -133,14 +134,23 @@ class Percy:
             average_loss = total_loss / len(inputs)
             self.loss_history.append(average_loss)
 
-            if j % 10 == 0 or j == self.epochs - 1:
+            if (j + 1) % 10 == 0 or j == self.epochs - 1:
                 if on_epoch_end is not None:
-                    on_epoch_end(self.name, self.weights.copy(), self.bias)
+                    progress = TrainingProgress(
+                        model_name=self.name,
+                        epoch=j+1,
+                        total_epochs=self.epochs,
+                        weights=self.weights.copy(),
+                        bias=self.bias,
+                        average_loss=average_loss
+                    )
+
+                    on_epoch_end(progress)
 
     def predict_one(self, sample) -> int:
         return int(self._forward(sample) >= 0.5)
 
-    def test(self, inputs: list, labels: list) -> tuple[float, float]:
+    def test(self, inputs: list, labels: list) -> EvaluationResult:
         correct = 0
         total_loss = 0
 
@@ -151,10 +161,12 @@ class Percy:
             total_loss += self._loss(prediction, label)
             correct += (classification == label)
 
-        accuracy = correct / len(inputs)
-        mse = total_loss / len(inputs)
-
-        return accuracy, mse
+        return EvaluationResult(
+            model_name=self.name,
+            total_samples=len(inputs),
+            correct_predictions=correct,
+            total_loss=total_loss
+        )
 
     def reset(self) -> None:
         self.bias = 0.0

@@ -1,6 +1,6 @@
 import random
 from Percy import Percy
-from Plotter import plot_loss
+from Plotter import plot_loss_comparison
 
 class Macey:
     '''
@@ -21,22 +21,34 @@ class Macey:
         self.refresh()
         self._init_goeis()
 
-    def banknote_classification(self):
-        percy = Percy(4, activation="sigmoid")
+    def banknote_classification(self) -> None:
+        activations = ("step", "sigmoid", "tanh", "relu", "lrelu")
 
-        self.alan.register_model(percy)
+        models = [
+            Percy(4, activation=name, initialization="random")
+            for name in activations
+        ]
+
+        for model in models:
+            self.alan.register_model(model)
 
         X_train, y_train = self.banky.get_training_data()
-        
-        percy.fit(X_train, y_train, on_epoch_end=self.alan.update_terminal)
-
-        plot_loss(percy.loss_history)
-    
         X_test, y_test = self.banky.get_testing_data()
-    
-        results = percy.test(X_test, y_test)
+        
+        with self.alan.live_training():
+            for model in models:
+                model.fit(X_train, y_train, on_epoch_end=self.alan.update_training)
 
-        self.alan.display_results(results)
+                result = model.test(X_test, y_test)
+
+                self.alan.update_results(result)
+
+        histories = {
+            model.name: model.loss_history
+            for model in models
+        }
+
+        plot_loss_comparison(histories)
 
     def logical_gates_classification(self):
         '''

@@ -1,71 +1,106 @@
+from dataclasses import dataclass
 from model_data import EvaluationResult, TrainingProgress
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
+from rich.live import Live
+@dataclass
+class ModelState:
+    model_name: str
+    progress: TrainingProgress | None = None
+    result: EvaluationResult | None = None
 
-GREEN = "\033[38;2;34;197;94m"
-RED = "\033[38;2;239;68;68m"
-RESET = "\033[0m"
+    @property
+    def status(self) -> Text:
+        if self.result is not None:
+            return Text("Finished", style="green")
+        elif self.progress is not None:
+            if self.progress.epoch == self.progress.total_epochs:
+                return Text("Trained", style="yellow")
+            return Text("Training", style="cyan")
+        else:
+            return Text("Waiting", style="dim")
 class Alan:
     '''
         Alan is responsible for displaying models results in the terminal.
     '''
     def __init__(self):
-        self.init_model_values = {}
-        self.updating_model_values = {}
-
+        self.models: dict[str, ModelState] = {}
         self.console = Console()
 
     def register_model(self, model) -> None:
-        name = model.get_name()
-        weights = model.get_input_weights()
-        bias = model.get_bias()
+        self.models[model.name] = ModelState(model.name)
 
-        self.init_model_values[name] = (weights.copy(), bias)
-        self.updating_model_values[name] = (weights.copy(), bias)
+    def live_training(self) -> Live:
+        return Live(
+            get_renderable=self._build_dashboard,
+            console=self.console,
+            refresh_per_second=5
+        )
 
-    def update_terminal(self, progress: TrainingProgress) -> None:
-        if progress.model_name not in self.init_model_values:
-            raise ValueError(
-                f"Model '{progress.model_name}' must be registered before training"
+    def update_training(self, progress: TrainingProgress) -> None:
+        state = self.models[progress.model_name]
+
+        state.progress = progress
+        state.result = None
+
+    def _build_dashboard(self) -> Table:
+        table = Table(title="Training Dashboard")
+
+        table.add_column("Model")
+        table.add_column("Epoch", justify="right")
+        table.add_column("Train MSE", justify="right")
+        table.add_column("Test MSE", justify="right")
+        table.add_column("Accuracy", justify="right")
+        table.add_column("Status")
+
+        for state in self.models.values():
+            progress = state.progress
+            result = state.result
+            table.add_row(
+                state.model_name,
+                f"{progress.epoch}/{progress.total_epochs}" if progress else "—",
+                f"{progress.average_loss:.6f}" if progress else "—",
+                f"{result.mse:.6f}" if result else "—",
+                f"{result.accuracy:.2%}" if result else "—",
+                state.status
             )
-    
-        self.updating_model_values[progress.model_name] = (progress.weights, progress.bias)
 
-        header = (
-            f"{progress.model_name}\n"
-            f"{'Parameter':<12}{'Initial':>12}"
-            f"{'Current':>12}{'Change':>12}"
-        )
+        return table
 
-        frame = (
-            f"{header}\n"
-            f"{self._build_weights(progress.model_name)}\n"
-            f"{self._build_bias(progress.model_name)}\n"
-        )
-
-        print(f"\033[H\033[J{frame}", end="", flush=True)
-
-    def display_results(self, *results: EvaluationResult) -> None:  
-        if len(results) == 0:
+    def update_results(self, *results: EvaluationResult) -> None:  
+        if not results:
             return
 
-        evaluation_table = self._build_evaluation_table(results)
-        self.console.print(evaluation_table)
+        for result in results:
+            self.models[result.model_name].result = result
 
     @staticmethod
     def _build_evaluation_table(results: tuple[EvaluationResult, ...]) -> Table:
-        table = Table(title=f"Model Results")
+        table = Table(title="Model Results")
 
         table.add_column("Name")
         table.add_column("Accuracy", justify="right")
         table.add_column("MSE", justify="right")
 
+        best_accuracy = max(result.accuracy for result in results)
+        best_mse = min(result.mse for result in results)
+
+        worst_accuracy = min(result.accuracy for result in results)
+        worst_mse = max(result.mse for result in results)
+
         for result in results:
-            table.add_row(
-                f"{result.model_name}",
+            accuracy = Text(
                 f"{result.accuracy:.2%}",
-                f"{result.mse:.6f}"
+                style="bold green" if result.accuracy == best_accuracy else ""
             )
+
+            mse = Text(
+                f"{result.mse:.6f}",
+                style="bold green" if result.mse == best_mse else ""
+            )
+
+            table.add_row(result.model_name, accuracy, mse)
 
         return table
 
@@ -81,34 +116,3 @@ class Alan:
             print(
                 f"{input} {label} {color}{prediction}{RESET}\n"
             )
-
-    def _build_weights(self, model_name: str) -> str:
-        weights = self.updating_model_values[model_name][0]
-
-        init_weights = self.init_model_values[model_name][0]
-
-        rows = []
-        for i, weight in enumerate(weights):
-            rows.append(self._build_row(f"Weight {i}", init_weights[i], weight))
-            
-        return "\n".join(rows)
-
-    def _build_bias(self, model_name: str) -> str:
-        bias = self.updating_model_values[model_name][1]
-        init_bias = self.init_model_values[model_name][1]
-
-        return self._build_row("Bias", init_bias, bias)
-
-    def _build_row(self, name: str, initial: float, current: float) -> str:
-        difference = current - initial
-        color = RESET
-
-        if difference > 0:
-            color = GREEN
-        elif difference < 0:
-            color = RED
-
-        return (
-            f"{name:<12}{initial:>12.4f}{current:>12.4f}"
-            f"{color}{difference:>+12.4f}{RESET}"
-        )

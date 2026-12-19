@@ -24,9 +24,6 @@ class Percy:
     def get_input_weights(self) -> np.array:
         return self.weights
 
-    def get_name(self) -> str:
-        return self.name
-
     def _init_weights(self, initialization: str, number_entrances: int) -> None:
         match initialization.lower():
             case "zeros":

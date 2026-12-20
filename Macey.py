@@ -50,9 +50,14 @@ class Macey:
 
         plot_loss_comparison(histories)
 
-    def gate_classification(self):
-        model = Percy(number_entrances=2, epochs=100, activation="step")
+    def gate_classification(self) -> None:
 
+        models = {
+            "and": Percy(number_entrances=2, epochs=100, activation="step"),
+            "or": Percy(number_entrances=2, epochs=100, activation="step"),
+            "nand": Percy(number_entrances=2, epochs=100, activation="step"),
+            "xor": Percy(number_entrances=2, epochs=100, activation="step")
+        }
 
         inputs = [[0,0], [0,1], [1,0], [1,1]]
 
@@ -65,7 +70,7 @@ class Macey:
 
         results = {}
 
-        for gate, labels in gates.items():
+        for (gate, labels), model in zip(gates.items(), models.values()):
             model.fit(inputs, labels)
 
             result = model.test(inputs, labels)
@@ -77,6 +82,43 @@ class Macey:
 
         self.alan.display_gate_results(inputs, results)
 
+        # Notice that percy can recognize and, or, nand... but not xor.
+        # but wait. isn't xor(a,b) the same is and(or(a,b), nand(a,b))?
+        # it is. you see where I am going with that?
+        self.xor_classification()
+
+    
+    def xor_classification(self) -> None:
+        from pathlib import Path
+        import numpy as np
+        from tensorflow.keras.models import load_model
+        from model_data import EvaluationResult
+
+        models_dir = Path(__file__).parent / "saved_models"
+        models = {
+            "Adam + Tanh": "xor_adam_tanh.keras",
+            "SGD + Tanh": "xor_sgd_tanh.keras",
+            "Adam + Sigmoid": "xor_adam_sigmoid.keras",
+        }
+
+        inputs = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
+        labels = np.array([0, 1, 1, 0])
+        results = {}
+
+        for name, filename in models.items():
+            model = load_model(models_dir / filename, compile=False)
+            probabilities = model.predict(inputs, verbose=0).flatten()
+            predictions = (probabilities >= 0.5).astype(int)
+
+            result = EvaluationResult(
+                model_name=name,
+                total_samples=len(labels),
+                correct_predictions=int(np.sum(predictions == labels)),
+                total_loss=float(np.sum((probabilities - labels) ** 2)),
+            )
+            results[name] = (labels, predictions, result)
+
+        self.alan.display_gate_results(inputs, results)
 
     def _init_models(self) -> list:
         from models.TensorPercy import TensorPercy

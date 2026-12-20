@@ -71,4 +71,5 @@ Please use the code with caution and review it before running.
 
 ---
 
-*1,372 banknote samples · 50 land photos · 50 sea photos*
+Yeah machine learns this machine learns that
+use code with caution

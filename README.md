@@ -60,16 +60,7 @@ for activation in ("step", "sigmoid"):
     print(activation, model.test(*data.get_testing_data()))
 ```
 
-Please use the code with caution and review it before running.
-
-## What’s next?
-
-- [ ] Give Percy and [TensorPercy](TensorPercy.py) a shared evaluation result that names the loss each model uses.
-- [ ] Show feature names, epoch progress and training loss in [Alan](Alan.py) with Rich.
-- [ ] Check the gradients against numerical estimates in an automated test.
-- [ ] Build a hidden layer from scratch and try handwritten digit classification.
-
 ---
 
 Yeah machine learns this machine learns that
-use code with caution
+use code with caution!!!
